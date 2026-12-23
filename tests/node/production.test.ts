@@ -16,6 +16,9 @@ const noFile = "tests/node/nonexistent.env";
 const cfg = (env: NodeJS.ProcessEnv = {}): Settings => settings({ENV: "test", ...env}, noFile);
 
 // ---- real client address behind a proxy
+const connectSources = (csp: string | null) => csp?.split("; ").find((rule) => rule.startsWith("connect-src "));
+const signInSources = "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com";
+
 test("clientIp trusts only the entries the configured proxies appended", () => {
   assert.equal(clientIp("10.0.0.1", undefined, 0), "10.0.0.1");
   assert.equal(clientIp("10.0.0.1", "203.0.113.7", 0), "10.0.0.1"); // no proxy configured: the header is ignored
@@ -220,9 +223,9 @@ test("security headers: HSTS only in production, identity origins only when sign
     PRICING_FILE: "data/config/pricing.yaml"}, noFile);
   assert.match(securityHeaders(prod)["Strict-Transport-Security"], /max-age=63072000/);
   assert.equal(securityHeaders(cfg())["Strict-Transport-Security"], undefined);
-  assert.ok(!securityHeaders(cfg())["Content-Security-Policy"].includes("googleapis.com"));
+  assert.equal(connectSources(securityHeaders(cfg())["Content-Security-Policy"]), "connect-src 'self'");
   const csp = securityHeaders(cfg({FIREBASE_PROJECT_ID: PROJECT, FIREBASE_WEB_API_KEY: "AIzaTestWebKey"}))["Content-Security-Policy"];
-  assert.match(csp, /connect-src 'self' https:\/\/identitytoolkit\.googleapis\.com https:\/\/securetoken\.googleapis\.com;/);
+  assert.equal(connectSources(csp), signInSources);
   assert.match(csp, /frame-ancestors 'none'/);
 });
 
@@ -476,12 +479,12 @@ test("the sign-in page learns its settings from /config.json, which holds no sec
   const plain = await open.http("/config.json", {token: null});
   assert.deepEqual(plain.json, {auth: {firebase: null, shared_token: true}});
   assert.ok(!plain.text.includes(TOKEN));
-  assert.ok(!(plain.headers.get("content-security-policy") ?? "").includes("googleapis.com"));
+  assert.equal(connectSources(plain.headers.get("content-security-policy")), "connect-src 'self'");
   const gw = await gateway(t, secured());
   const config = await gw.http("/config.json", {token: null});
   assert.deepEqual(config.json, {auth: {firebase: {apiKey: "AIzaTestWebKey", projectId: PROJECT}, shared_token: true}});
   assert.ok(!config.text.includes(TOKEN));
-  assert.match(config.headers.get("content-security-policy") ?? "", /identitytoolkit\.googleapis\.com/);
+  assert.equal(connectSources(config.headers.get("content-security-policy")), signInSources);
   const login = await fetch(new URL("/login", gw.base));
   assert.equal(login.status, 200);
   assert.match(await login.text(), /<title>[^<]*sign in/i);
