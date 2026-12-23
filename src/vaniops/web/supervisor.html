@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaniOps · Supervisor</title>
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="/demo"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="5" height="8" rx="2.5" fill="#4285f4"/><rect x="10.5" y="6" width="5" height="20" rx="2.5" fill="#ea4335"/><rect x="18" y="10" width="5" height="12" rx="2.5" fill="#fbbc04"/><rect x="25.5" y="13" width="4" height="6" rx="2" fill="#34a853"/></svg><b class="wordmark">Vani<span>Ops</span></b></a>
+    <nav aria-label="Pages"><a href="/voice">Voice</a><a href="/demo">Demo console</a><a href="/supervisor" aria-current="page">Supervisor</a></nav>
+  </header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Supervisor</h1>
+        <p>Follow a session live: what was heard, which sources were cited, and who approved what.</p>
+      </div>
+      <div class="field"><label for="session-select">Session</label><div class="select"><select id="session-select"></select></div></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <section class="panel">
+          <h2 data-i="shield">Safety checks</h2>
+          <p id="supervisor-context" class="small"></p>
+          <div class="chips gate" aria-live="polite">
+            <span class="chip" id="gate-a"></span>
+            <span class="chip" id="gate-b"></span>
+            <span class="chip" id="gate-c"></span>
+          </div>
+          <p class="notice">Mock permit panel. Isolation verification stays with the plant.</p>
+          <form id="issue-permit">
+            <label>Issuer <input id="issuer" type="text" required maxlength="60" placeholder="Supervisor"></label>
+            <label>Lock key <input id="loto-key" type="text" required maxlength="50" placeholder="K-42"></label>
+            <button id="issue-button" class="primary ico i-key" type="submit" disabled>Issue mock permit</button>
+            <button id="revoke-permit" class="ico i-block" type="button" disabled>Revoke</button>
+          </form>
+          <p id="supervisor-status" role="status"></p>
+        </section>
+        <section class="panel">
+          <h2 data-i="order">Work order</h2>
+          <div aria-live="polite">
+            <strong id="work-order">No work order</strong>
+            <p id="ledger" class="ok"></p>
+            <p id="duplicate" class="small"></p>
+            <p id="refusal" class="small"></p>
+          </div>
+        </section>
+        <section class="panel">
+          <h2 data-i="stock">Sources and stock</h2>
+          <p id="stock" class="small"></p>
+          <div id="sources"></div>
+        </section>
+        <section class="panel">
+          <h2 data-i="flag">Flags</h2><div id="flags"></div>
+        </section>
+      </div>
+      <div>
+        <section class="panel">
+          <h2 data-i="chat">Transcript</h2><div class="log" id="audit-transcript" aria-live="polite"></div>
+        </section>
+        <section class="panel">
+          <h2 data-i="speed">Turn latency</h2>
+          <div class="strip" id="latency">Waiting for a turn</div>
+        </section>
+        <section class="panel">
+          <h2 data-i="receipt">Grounding receipts</h2>
+          <div class="chips" id="receipts" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/static/supervisor.js"></script>
+  <script type="module" src="/static/ui-fx.js"></script>
+</body>
+</html>

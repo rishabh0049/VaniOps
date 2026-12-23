@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaniOps · Demo console</title>
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="/demo"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="5" height="8" rx="2.5" fill="#4285f4"/><rect x="10.5" y="6" width="5" height="20" rx="2.5" fill="#ea4335"/><rect x="18" y="10" width="5" height="12" rx="2.5" fill="#fbbc04"/><rect x="25.5" y="13" width="4" height="6" rx="2" fill="#34a853"/></svg><b class="wordmark">Vani<span>Ops</span></b></a>
+    <nav aria-label="Pages"><a href="/voice">Voice</a><a href="/demo" aria-current="page">Demo console</a><a href="/supervisor">Supervisor</a></nav>
+  </header>
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Demo console</h1>
+        <p>VaniOps records a fitter’s reply. Isolation verification stays with the plant. Demo stock is shared and each mock permit is scoped to its session.</p>
+      </div>
+      <div class="actions">
+        <span id="remaining" class="small" aria-live="polite"></span>
+        <button type="button" class="danger ico i-reset" id="reset-demo">Reset demo data</button>
+      </div>
+    </div>
+    <p id="demo-status" role="status"></p>
+    <div class="console">
+      <div class="col">
+        <section class="card">
+          <div class="toolbar">
+            <div class="field"><label for="asset">Asset</label>
+              <div class="select"><select id="asset">
+                <option value="DRV-07">DRV-07 · Line 2 conveyor drive 07</option>
+                <option value="DRV-03">DRV-03 · Line 1 conveyor drive 03</option>
+                <option value="DRV-09">DRV-09 · Line 3 pump drive 09</option>
+              </select></div>
+            </div>
+            <div class="field"><label for="mode">Turn mode</label>
+              <div class="select"><select id="mode">
+                <option value="auto">auto</option>
+                <option value="hybrid">hybrid</option>
+                <option value="ptt">hold-to-talk</option>
+              </select></div>
+            </div>
+            <div class="toolbar-row">
+              <span class="conn" id="conn" data-conn="closed">offline</span>
+              <div class="actions">
+                <button class="primary ico i-play" id="start">Start</button>
+                <button class="ico i-stop" id="stop" disabled>Stop</button>
+              </div>
+            </div>
+          </div>
+          <div class="stage">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <span class="state" id="state" data-state="idle" role="status">idle</span>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+          <div class="composer">
+            <button id="mute" aria-pressed="false" disabled>Mute</button>
+            <button class="ptt" id="ptt" hidden disabled>Hold to talk (Space)</button>
+            <meter id="level" min="0" max="1" value="0" aria-label="Mic level"></meter>
+            <input type="text" id="text" maxlength="300" placeholder="Type a message (हाँ / nahi / …)" aria-label="Typed message">
+            <button class="ico i-send icon-only" id="sendText" aria-label="Send" disabled></button>
+          </div>
+          <p class="small session-line" id="session"></p>
+        </section>
+        <section class="card">
+          <h2 data-i="clips">Scripted audio</h2>
+          <p class="notice">Start a session to play synthetic Hindi and English clips without a microphone.</p>
+          <div id="clips"></div>
+        </section>
+        <section class="card">
+          <h2 data-i="speed">Turn latency</h2>
+          <div class="strip" id="latency">Waiting for a turn</div>
+        </section>
+        <section class="card">
+          <h2 data-i="receipt">Grounding receipts</h2>
+          <div class="chips" id="receipts" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card">
+          <h2 data-i="shield">Safety checks</h2>
+          <p id="supervisor-context" class="small context-line"></p>
+          <div class="chips gate" aria-live="polite">
+            <span class="chip" id="gate-a"></span>
+            <span class="chip" id="gate-b"></span>
+            <span class="chip" id="gate-c"></span>
+          </div>
+          <p class="notice">Mock permit panel. Isolation verification stays with the plant.</p>
+          <form id="issue-permit">
+            <label>Issuer <input id="issuer" type="text" required maxlength="60" value="Supervisor"></label>
+            <label>Lock key <input id="loto-key" type="text" required maxlength="50" value="K-42"></label>
+            <button id="issue-button" class="primary ico i-key" type="submit" disabled>Issue mock permit</button>
+            <button id="revoke-permit" class="ico i-block" type="button" disabled>Revoke</button>
+          </form>
+          <p id="supervisor-status" role="status"></p>
+        </section>
+        <section class="card">
+          <h2 data-i="order">Work order</h2>
+          <div aria-live="polite">
+            <strong id="work-order">No work order</strong>
+            <p id="ledger" class="ok"></p>
+            <p id="duplicate" class="small"></p>
+            <p id="refusal" class="small"></p>
+          </div>
+        </section>
+        <section class="card">
+          <h2 data-i="stock">Sources and stock</h2>
+          <p id="stock" class="small"></p>
+          <div id="sources"></div>
+        </section>
+        <section class="card">
+          <h2 data-i="flag">Flags</h2><div id="flags"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/static/demo.js"></script>
+  <script type="module" src="/static/ui-fx.js"></script>
+</body>
+</html>

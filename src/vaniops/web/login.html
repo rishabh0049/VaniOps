@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaniOps - Sign in</title>
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="/voice"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="5" height="8" rx="2.5" fill="#4285f4"/><rect x="10.5" y="6" width="5" height="20" rx="2.5" fill="#ea4335"/><rect x="18" y="10" width="5" height="12" rx="2.5" fill="#fbbc04"/><rect x="25.5" y="13" width="4" height="6" rx="2" fill="#34a853"/></svg><b class="wordmark">Vani<span>Ops</span></b></a>
+  </header>
+  <main class="narrow">
+    <div class="page-head"><div><h1>Sign in</h1><p>Use the account your administrator created for you.</p></div></div>
+    <section class="card">
+      <form id="signin" class="signin" autocomplete="on" novalidate>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="120"></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200"></div>
+        <p id="signin-error" class="signin-error" role="alert" hidden></p>
+        <button id="signin-button" class="primary" type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/static/login.js"></script>
+</body>
+</html>

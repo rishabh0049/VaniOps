@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaniOps - voice</title>
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="appbar">
+    <a class="brand" href="/demo"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="5" height="8" rx="2.5" fill="#4285f4"/><rect x="10.5" y="6" width="5" height="20" rx="2.5" fill="#ea4335"/><rect x="18" y="10" width="5" height="12" rx="2.5" fill="#fbbc04"/><rect x="25.5" y="13" width="4" height="6" rx="2" fill="#34a853"/></svg><b class="wordmark">Vani<span>Ops</span></b></a>
+    <nav aria-label="Pages"><a href="/voice" aria-current="page">Voice</a><a href="/demo">Demo console</a><a href="/supervisor">Supervisor</a></nav>
+  </header>
+  <main class="medium">
+    <div class="page-head">
+      <div>
+        <h1>VaniOps voice</h1>
+        <p>Ask about a drive in Hindi, Hinglish or English. Interrupt any time.</p>
+      </div>
+    </div>
+    <section class="card">
+      <div class="toolbar">
+        <div class="field"><label for="asset">Asset</label>
+          <div class="select"><select id="asset">
+            <option value="DRV-07">DRV-07 · Line 2 conveyor drive 07</option>
+            <option value="DRV-03">DRV-03 · Line 1 conveyor drive 03</option>
+            <option value="DRV-09">DRV-09 · Line 3 pump drive 09</option>
+          </select></div>
+        </div>
+        <div class="field"><label for="mode">Turn mode</label>
+          <div class="select"><select id="mode">
+            <option value="auto">auto</option>
+            <option value="hybrid">hybrid</option>
+            <option value="ptt">hold-to-talk</option>
+          </select></div>
+        </div>
+        <div class="toolbar-row">
+          <span class="conn" id="conn" data-conn="closed">offline</span>
+          <div class="actions">
+            <button class="primary ico i-play" id="start">Start</button>
+            <button class="ico i-stop" id="stop" disabled>Stop</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <span class="state" id="state" data-state="idle" role="status">idle</span>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="composer">
+        <button id="mute" aria-pressed="false" disabled>Mute</button>
+        <button class="ptt" id="ptt" hidden disabled>Hold to talk (Space)</button>
+        <meter id="level" min="0" max="1" value="0" aria-label="Mic level"></meter>
+        <input type="text" id="text" maxlength="300" placeholder="Type a message (हाँ / nahi / …)" aria-label="Typed message">
+        <button class="ico i-send icon-only" id="sendText" aria-label="Send" disabled></button>
+      </div>
+      <p class="small session-line" id="session"></p>
+    </section>
+  </main>
+  <script type="module" src="/static/voice-page.js"></script>
+  <script type="module" src="/static/ui-fx.js"></script>
+</body>
+</html>
