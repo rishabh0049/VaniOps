@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src/
+!src/vaniops/
+!src/vaniops/node/
+!src/vaniops/node/**
+!src/vaniops/web/
+!src/vaniops/web/**
+!data/
+!data/**
+**/.env*
