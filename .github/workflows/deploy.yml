@@ -1,0 +1,139 @@
+name: Deploy
+
+# Every push to main is tested, built, and rolled out gradually: a new revision gets no traffic, is checked,
+# gets 10% of new sessions, is watched for errors, and only then gets everything. A failed check rolls back.
+# Set up once: Terraform output "github_*" values become the repository variables listed below, and the
+# "production" environment should require a reviewer (Settings > Environments).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      rollback_to:
+        description: "Revision name to send all traffic to (a rollback). Leave empty to deploy the current commit."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  PROJECT: ${{ vars.GCP_PROJECT_ID }}
+  REGION: ${{ vars.GCP_REGION }}
+  SERVICE: ${{ vars.CLOUD_RUN_SERVICE }}
+  WATCH_SECONDS: 300
+  MAX_ERRORS: 5
+
+jobs:
+  # Until the repository variables below exist (see infra/terraform/README.md), every job here is skipped.
+  test:
+    if: ${{ inputs.rollback_to == '' && vars.GCP_PROJECT_ID != '' }}
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    if: ${{ inputs.rollback_to == '' && vars.GCP_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Build and push the image
+        run: |
+          set -euo pipefail
+          image="$REGION-docker.pkg.dev/$PROJECT/$SERVICE/$SERVICE:$GITHUB_SHA"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --pull -t "$image" .
+          docker push "$image"
+
+      - name: Remember what is serving now
+        run: |
+          set -euo pipefail
+          previous=$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json \
+            | jq -r '[.status.traffic[] | select(.percent > 0)] | sort_by(-.percent) | .[0].revisionName')
+          echo "PREVIOUS=$previous" >> "$GITHUB_ENV"
+          echo "Currently serving: $previous"
+
+      - name: Deploy the new revision with no traffic
+        run: |
+          set -euo pipefail
+          tag="c${GITHUB_SHA::7}"
+          gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
+            --no-traffic --tag "$tag" --quiet
+          json=$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format=json)
+          echo "TAG_URL=$(jq -r --arg tag "$tag" '.status.traffic[] | select(.tag == $tag) | .url' <<<"$json")" >> "$GITHUB_ENV"
+          echo "REVISION=$(jq -r --arg tag "$tag" '.status.traffic[] | select(.tag == $tag) | .revisionName' <<<"$json")" >> "$GITHUB_ENV"
+
+      - name: Check the new revision before it gets any traffic
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 15 --retry-delay 4 --retry-all-errors "$TAG_URL/readyz"
+          curl --fail --silent --show-error "$TAG_URL/healthz"
+          curl --fail --silent --show-error "$TAG_URL/config.json" | jq -e '.auth' > /dev/null
+          headers=$(curl --silent --show-error --head "$TAG_URL/voice")
+          grep -qi '^content-security-policy:' <<<"$headers"
+          grep -qi '^strict-transport-security:' <<<"$headers"
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$TAG_URL/api/sessions")
+          test "$status" = "401" # the API must refuse an unauthenticated call
+
+      - name: Send 10% of new sessions to it and watch
+        run: |
+          set -euo pipefail
+          gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+            --to-revisions "$REVISION=10,$PREVIOUS=90" --quiet
+          sleep "$WATCH_SECONDS"
+          errors=$(gcloud logging read "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"$SERVICE\" AND resource.labels.revision_name=\"$REVISION\" AND severity>=ERROR" \
+            --project "$PROJECT" --freshness=15m --limit=100 --format='value(timestamp)' | wc -l)
+          echo "Error log lines from $REVISION: $errors (limit $MAX_ERRORS)"
+          if [ "$errors" -gt "$MAX_ERRORS" ]; then
+            gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+              --to-revisions "$PREVIOUS=100" --quiet
+            echo "::error::Rolled back to $PREVIOUS because $REVISION logged $errors errors."
+            exit 1
+          fi
+
+      - name: Send everything to it
+        run: |
+          set -euo pipefail
+          gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+            --to-revisions "$REVISION=100" --quiet
+          echo "Serving $REVISION. To roll back: run this workflow with rollback_to=$PREVIOUS"
+
+  rollback:
+    if: ${{ inputs.rollback_to != '' && vars.GCP_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Send all traffic to the chosen revision
+        env:
+          TARGET: ${{ inputs.rollback_to }}
+        run: |
+          set -euo pipefail
+          gcloud run revisions describe "$TARGET" --project "$PROJECT" --region "$REGION" --format='value(name)'
+          gcloud run services update-traffic "$SERVICE" --project "$PROJECT" --region "$REGION" \
+            --to-revisions "$TARGET=100" --quiet

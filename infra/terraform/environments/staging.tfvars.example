@@ -1,0 +1,20 @@
+# Copy to staging.tfvars (git-ignored) and fill in. None of these values is a secret.
+project_id         = "your-staging-project"
+environment        = "staging"
+region             = "us-central1"
+firestore_location = "us-central1"
+
+enable_firebase_auth = true
+firebase_web_api_key = "" # the browser key from the console, restricted to Identity Toolkit, Token Service and the service URL
+enable_shared_token  = true
+
+min_instances        = 0
+max_instances        = 3
+cpu_always_allocated = false
+deletion_protection  = false
+
+daily_max_spend_usd     = 2
+daily_max_audio_minutes = 60
+
+alert_email       = ""
+github_repository = "" # owner/name, to enable keyless deploys
