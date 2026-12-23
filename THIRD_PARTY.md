@@ -182,7 +182,7 @@ The runtime is TypeScript on Node 24 and uses the npm packages pinned in `packag
 | winston-transport | 4.9.0 | MIT | https://github.com/winstonjs/winston-transport#readme |
 | wrap-ansi | 7.0.0 | MIT | chalk/wrap-ansi |
 | wrappy | 1.0.2 | ISC | https://github.com/npm/wrappy |
-| ws | 8.23.0 | MIT | https://github.com/websockets/ws |
+| ws | 8.23.4 | MIT | https://github.com/websockets/ws |
 | y18n | 5.0.8 | ISC | https://github.com/yargs/y18n |
 | yaml | 2.9.1 | ISC | https://eemeli.org/yaml/ |
 | yargs | 17.7.3 | MIT | https://yargs.js.org/ |
@@ -195,7 +195,7 @@ The runtime is TypeScript on Node 24 and uses the npm packages pinned in `packag
 | Package | Version | License | URL |
 |---|---|---|---|
 | typescript | 5.9.3 | Apache-2.0 | https://www.typescriptlang.org/ |
-| playwright | 1.65.1 | Apache-2.0 | https://playwright.dev |
-| fast-check | 4.11.0 | MIT | https://fast-check.dev/ |
+| playwright | 1.66.1 | Apache-2.0 | https://playwright.dev |
+| fast-check | 4.11.1 | MIT | https://fast-check.dev/ |
 | @types/node | 24.19.5 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node |
 | @types/ws | 8.18.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ws |
