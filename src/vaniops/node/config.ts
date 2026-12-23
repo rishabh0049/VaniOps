@@ -82,6 +82,9 @@ const settingsSchema = z.object({
   firebase_jwks_url: z.string().default("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
   // How many reverse proxies sit in front of the gateway. Cloud Run is 1: its frontend appends the real client address.
   trusted_proxy_hops: z.coerce.number().int().min(0).max(5).default(0),
+  // A header the platform's edge sets to the real client address and overwrites if a client sends it, such as
+  // cf-connecting-ip behind Cloudflare. It takes the place of counting proxy hops. Never set it without such an edge.
+  client_ip_header: z.string().nullable().default(null),
   allowed_origins: z.string().default("http://localhost:8080,http://127.0.0.1:8080"),
   max_session_seconds: z.coerce.number().int().default(600),
   max_concurrent_sessions: z.coerce.number().int().default(5),

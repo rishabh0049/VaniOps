@@ -52,9 +52,9 @@ Do not attach a billing account to the Google project and do not add a card to R
    ```bash
    curl https://<service>.onrender.com/readyz
    curl -H "Authorization: Bearer <SHARED_TOKEN>" https://<service>.onrender.com/api/whoami
-   curl -H "Authorization: Bearer <SHARED_TOKEN>" -H "X-Forwarded-For: 192.0.2.1" https://<service>.onrender.com/api/whoami
+   curl -H "Authorization: Bearer <SHARED_TOKEN>" -H "X-Forwarded-For: 192.0.2.1" -H "CF-Connecting-IP: 192.0.2.1" https://<service>.onrender.com/api/whoami
    ```
-   `client_ip` must be your own public address in both answers, never `192.0.2.1`. If it is not, change `TRUSTED_PROXY_HOPS` and check again. Render needed 3, not 1. Render does not document its proxy chain, and the rate limits depend on this value.
+   `client_ip` must be your own public address in both answers, never `192.0.2.1`. If it is not, the rate limits are counting the wrong thing. On Render the address comes from `CLIENT_IP_HEADER=cf-connecting-ip`, which its Cloudflare edge sets; counting proxy hops does not work there. Render does not document its proxy chain, and the rate limits depend on this value.
 9. **Open** `https://<service>.onrender.com/demo#token=<SHARED_TOKEN>`.
 
 **Treat that link as a password.** The shared token is an administrator. Do not print it on a resume or commit it. To let others in, create accounts with limited roles instead (needs the free Google Cloud CLI):

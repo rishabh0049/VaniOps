@@ -27,6 +27,14 @@ export function clientIp(socketAddress: string | undefined, forwardedFor: string
   return normalize(entries[entries.length - hops]) ?? peer;
 }
 
+/** The client address of a request: from the edge's own header when one is configured, else by proxy hops. */
+export function requestIp(req: {socket: {remoteAddress?: string}; headers: Record<string, string | string[] | undefined>},
+  cfg: {client_ip_header: string | null; trusted_proxy_hops: number}): string {
+  const direct = cfg.client_ip_header ? req.headers[cfg.client_ip_header.toLowerCase()] : undefined;
+  return (typeof direct === "string" ? normalize(direct) : undefined) ??
+    clientIp(req.socket.remoteAddress, req.headers["x-forwarded-for"], cfg.trusted_proxy_hops);
+}
+
 /**
  * What rate limits count against. An IPv6 customer is normally handed a whole /64, so the last 64 bits are free to
  * rotate and must not count as a different caller.

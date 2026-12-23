@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { demoSession, listenHost, settings } from "../../src/vaniops/node/config.js";
 import { createGateway } from "../../src/vaniops/node/gateway.js";
+import { requestIp } from "../../src/vaniops/node/net.js";
 
 const env = {ENV: "dev", OPEN_SANDBOX: "true", LIVE_BACKEND: "fake", REPO_BACKEND: "memory", LOG_LEVEL: "ERROR"};
 const make = (extra: Record<string, string> = {}) => settings({...env, ...extra}, "tests/node/nonexistent.env");
@@ -39,4 +40,11 @@ test("a sandbox visitor can supervise their own session but cannot administer or
   assert.equal((await post("/api/admin/kill", {on: true})).status, 403);
   assert.equal((await post("/api/admin/reset-demo", {confirm: true})).status, 403);
   assert.equal((await fetch(base + "/metrics")).status, 403);
+});
+
+test("the edge's client address header is used only when configured and only when it is an address", () => {
+  const req = {socket: {remoteAddress: "10.0.0.1"}, headers: {"cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "198.51.100.4"}};
+  assert.equal(requestIp(req, {client_ip_header: "CF-Connecting-IP", trusted_proxy_hops: 0}), "203.0.113.9");
+  assert.equal(requestIp(req, {client_ip_header: null, trusted_proxy_hops: 1}), "198.51.100.4");
+  assert.equal(requestIp({...req, headers: {"cf-connecting-ip": "nonsense"}}, {client_ip_header: "cf-connecting-ip", trusted_proxy_hops: 0}), "10.0.0.1");
 });

@@ -9,7 +9,7 @@ import { allows, bearer, type Principal, type Role } from "./auth.js";
 import { isPublicBuild, listenHost, splitCsv, type Settings } from "./config.js";
 import { gateState } from "./gate.js";
 import { publicSpare } from "./models.js";
-import { clientIp, rateKey } from "./net.js";
+import { rateKey, requestIp } from "./net.js";
 import { ID_PATTERN, KillBody, PermitIssueBody, PermitRevokeBody, ResetDemoBody } from "./protocol.js";
 import { hints } from "./result.js";
 import { Service, type ServiceOptions } from "./service.js";
@@ -144,7 +144,7 @@ function api(service: Service, headers: Headers) {
     }
     if (section !== "api" && section !== "metrics") throw missing();
 
-    const ip = rateKey(clientIp(req.socket.remoteAddress, req.headers["x-forwarded-for"], cfg.trusted_proxy_hops));
+    const ip = rateKey(requestIp(req, cfg));
     const blocked = service.authFailures.blocked(ip);
     // Tokens are read from the Authorization header only: a URL ends up in history and proxy logs.
     const auth = await service.auth.authenticate(bearer(req.headers.authorization));
@@ -184,8 +184,7 @@ function api(service: Service, headers: Headers) {
     if (read && group === "whoami" && !id) {
       const {uid, role, name, via} = principal;
       // The caller's own address as the limits see it, so an operator can check TRUSTED_PROXY_HOPS behind a new proxy.
-      return json(headers, res, {uid, role, name, via, client_ip: clientIp(req.socket.remoteAddress,
-        req.headers["x-forwarded-for"], cfg.trusted_proxy_hops)});
+      return json(headers, res, {uid, role, name, via, client_ip: requestIp(req, cfg)});
     }
     if (read) {
       need("supervisor");
@@ -400,7 +399,7 @@ export async function createGateway(cfg: Settings, options: ServiceOptions = {})
     if (origin !== undefined && !splitCsv(cfg.allowed_origins).includes(origin)) return refuse("403 Forbidden", "bad_origin");
     sockets.handleUpgrade(req, socket, head, (ws) => {
       service.metrics.inc("vaniops_ws_upgrades_total", "WebSocket upgrade requests.", {result: "ok"});
-      const ip = clientIp(req.socket.remoteAddress, req.headers["x-forwarded-for"], cfg.trusted_proxy_hops);
+      const ip = requestIp(req, cfg);
       new Voice(ws, service, ip, bearer(req.headers.authorization));
     });
   });

@@ -21,7 +21,7 @@ services:
       - { key: FIREBASE_WEB_API_KEY, sync: false }
       - { key: ALLOWED_ORIGINS, sync: false } # https://<your-service>.onrender.com
       - { key: SHARED_TOKEN, generateValue: true } # administrator access: treat it like a password
-      - { key: TRUSTED_PROXY_HOPS, value: "3" } # verify after the first deploy, see docs/DEPLOY.md
+      - { key: CLIENT_IP_HEADER, value: cf-connecting-ip } # Cloudflare, in front of Render, sets it
       - { key: PUBLIC_DEMO, value: "true" }
       # Small limits that keep one demo inside the free quotas.
       - { key: DAILY_MAX_SPEND_USD, value: "1" }
