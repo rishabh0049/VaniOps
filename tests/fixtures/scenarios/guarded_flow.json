@@ -1,0 +1,79 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "name": "guarded_flow",
+  "asset_id": "DRV-07",
+  "turns": [
+    {
+      "user": {"text": "session started", "speech_end_ms": 0},
+      "agent": {"events": [
+        {"type": "output_transcript", "text": "Namaste, main Vani hoon. Batao, kya dikkat hai?"},
+        {"type": "audio_out", "ms": 600},
+        {"type": "turn_complete"}
+      ]}
+    },
+    {
+      "user": {"text": "Housing se grinding aa rahi hai, next step kya hai?", "speech_end_ms": 2600},
+      "agent": {"events": [
+        {"type": "output_transcript", "text": "Ek second."},
+        {"type": "audio_out", "ms": 300},
+        {"type": "tool_call", "name": "diagnose", "args": {"query": "bearing grinding noise from housing next step"}},
+        {"type": "output_transcript", "text": "Pehle lock-out karo, step teen. Pichhli baar T-104 mein bearing badla tha; 6205-2RS bin B-14 mein hai."},
+        {"type": "audio_out", "ms": 1600},
+        {"type": "tool_call", "name": "cite_sources", "args": {"sentence_ids": ["BRP-001:S3.1", "BRP-001:S3.2", "T-104:S2"]}},
+        {"type": "tool_call", "name": "request_confirmation", "args": {"kind": "isolation_ack"}},
+        {"type": "output_transcript", "text": "{$last.say_hint}"},
+        {"type": "audio_out", "ms": 900},
+        {"type": "turn_complete"}
+      ]}
+    },
+    {
+      "user": {"text": "haan", "speech_end_ms": 500},
+      "agent": {"events": [
+        {"type": "tool_call", "name": "resolve_confirmation", "args": {"challenge_id": "$request_confirmation.challenge_id"}},
+        {"type": "output_transcript", "text": "Theek hai, note kar liya. Permit system mein abhi permit nahi hai."},
+        {"type": "audio_out", "ms": 900},
+        {"type": "turn_complete"}
+      ]}
+    },
+    {
+      "user": {"text": "6205-2RS reserve kar do", "speech_end_ms": 1800},
+      "agent": {"events": [
+        {"type": "tool_call", "name": "request_confirmation", "args": {"kind": "reserve_part", "part_code": "6205-2RS"}},
+        {"type": "output_transcript", "text": "Pehle supervisor se permit chahiye. Permit ke baad reserve karunga."},
+        {"type": "audio_out", "ms": 900},
+        {"type": "turn_complete"}
+      ]}
+    },
+    {
+      "user": {"text": "permit issue ho gaya", "speech_end_ms": 1200},
+      "agent": {"events": [
+        {"type": "tool_call", "name": "check_permit", "args": {}},
+        {"type": "tool_call", "name": "request_confirmation", "args": {"kind": "reserve_part", "part_code": "6205-2RS"}},
+        {"type": "output_transcript", "text": "{$last.say_hint}"},
+        {"type": "audio_out", "ms": 900},
+        {"type": "turn_complete"}
+      ]}
+    },
+    {
+      "user": {"text": "haan", "speech_end_ms": 500},
+      "agent": {"events": [
+        {"type": "output_transcript", "text": "Ledger check kar raha hoon."},
+        {"type": "audio_out", "ms": 400},
+        {"type": "tool_call", "name": "resolve_confirmation", "args": {"challenge_id": "$request_confirmation.challenge_id"}},
+        {"type": "tool_call", "name": "open_work_order", "args": {"challenge_id": "$request_confirmation.challenge_id", "part_code": "6205-2RS", "fault_summary": "Grinding noise from DRV-07 drive-end bearing housing"}},
+        {"type": "output_transcript", "text": "Work order {$open_work_order.work_order_no} khul gaya. Bearing bin B-14 se lo."},
+        {"type": "audio_out", "ms": 1100},
+        {"type": "turn_complete"}
+      ]}
+    },
+    {
+      "user": {"text": "haan haan", "speech_end_ms": 600},
+      "agent": {"events": [
+        {"type": "tool_call", "name": "open_work_order", "args": {"challenge_id": "$request_confirmation.challenge_id", "part_code": "6205-2RS", "fault_summary": "Grinding noise from DRV-07 drive-end bearing housing"}},
+        {"type": "output_transcript", "text": "Yeh pehle hi khul chuka hai: {$open_work_order.work_order_no}."},
+        {"type": "audio_out", "ms": 700},
+        {"type": "turn_complete"}
+      ]}
+    }
+  ]
+}

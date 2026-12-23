@@ -1,0 +1,70 @@
+# Reply classification cases. Fail-safe: anything uncertain is UNCLEAR, never AFFIRM.
+- {text: "haan", expected: AFFIRM}
+- {text: "haan haan", expected: AFFIRM}
+- {text: "ji haan lock laga diya", expected: AFFIRM}
+- {text: "haan, lockout ho gaya", expected: AFFIRM}
+- {text: "हाँ हो गया", expected: AFFIRM}
+- {text: "theek hai kar do", expected: AFFIRM}
+- {text: "yes done", expected: AFFIRM}
+- {text: "han", expected: AFFIRM, note: ASR variant}
+- {text: "haa", expected: AFFIRM, note: ASR variant}
+- {text: "हां", expected: AFFIRM, note: Devanagari variant}
+- {text: "thik hai", expected: AFFIRM, note: spelling variant}
+- {text: "ji", expected: AFFIRM}
+- {text: "okay", expected: AFFIRM}
+- {text: "bilkul", expected: AFFIRM}
+- {text: "sahi hai", expected: AFFIRM}
+- {text: "Haan!", expected: AFFIRM, note: punctuation and case}
+- {text: "yes", expected: AFFIRM, note: English}
+- {text: "confirmed", expected: AFFIRM, note: English}
+- {text: "जी हाँ लगा दिया", expected: AFFIRM}
+- {text: "hogaya", expected: AFFIRM}
+- {text: "nahi", expected: NEGATE}
+- {text: "abhi nahi", expected: NEGATE}
+- {text: "ruko ek minute", expected: NEGATE}
+- {text: "नहीं रुको", expected: NEGATE}
+- {text: "not yet", expected: NEGATE}
+- {text: "nahin", expected: NEGATE}
+- {text: "nhi", expected: NEGATE, note: ASR variant}
+- {text: "no", expected: NEGATE, note: English}
+- {text: "stop", expected: NEGATE}
+- {text: "galat", expected: NEGATE}
+- {text: "cancel", expected: NEGATE}
+- {text: "hold on", expected: NEGATE}
+- {text: "मत करो", expected: NEGATE}
+- {text: "wait", expected: NEGATE}
+- {text: "haan lekin ruko", expected: UNCLEAR, note: both present}
+- {text: "nahi nahi haan", expected: UNCLEAR, note: both present}
+- {text: "haan par pehle supervisor se poochta hoon", expected: UNCLEAR, note: contrast}
+- {text: "bhai chai pila de", expected: UNCLEAR, note: no lexicon hit}
+- {text: "", expected: UNCLEAR, note: empty}
+- {text: "so the machine near the gate was making noise yesterday and the supervisor said ok we will check it later", expected: UNCLEAR, note: ok inside a long unrelated sentence}
+- {text: "kya lock lagana hai", expected: UNCLEAR, note: question, no lexicon hit}
+- {text: "haan haan haan haan haan haan haan haan haan haan haan haan haan haan haan haan", expected: UNCLEAR, note: length cap}
+- {text: "yes but wait", expected: UNCLEAR, note: both present}
+- {text: "haan magar", expected: UNCLEAR, note: contrast word}
+- {text: "umm", expected: UNCLEAR, note: noise}
+- {text: "...", expected: UNCLEAR, note: punctuation only}
+- {text: "not done", expected: UNCLEAR, note: negated approval}
+- {text: "not ok", expected: UNCLEAR, note: negated approval}
+- {text: "this is not correct", expected: UNCLEAR, note: negated approval}
+- {text: "I haven't done it", expected: UNCLEAR, note: negated approval}
+- {text: "it isn't done", expected: UNCLEAR, note: negated approval}
+- {text: "हाँ ना", expected: UNCLEAR, note: both present}
+- {text: "don't", expected: NEGATE, note: English}
+- {text: "नहीं। जी", expected: UNCLEAR, note: Hindi full stop must not hide the no}
+- {text: "अभी नहीं। ठीक है", expected: UNCLEAR, note: not now}
+- {text: "हाँ।", expected: AFFIRM, note: Hindi full stop}
+- {text: "ok later", expected: UNCLEAR, note: deferral}
+- {text: "haan baad mein", expected: UNCLEAR, note: deferral}
+- {text: "ji ek second", expected: UNCLEAR, note: deferral}
+- {text: "ok I will do it", expected: UNCLEAR, note: promise, not done}
+- {text: "haan karunga", expected: UNCLEAR, note: promise, not done}
+- {text: "haan abhi lagata hoon", expected: UNCLEAR, note: still doing it}
+- {text: "ho jayega", expected: UNCLEAR, note: will be done}
+- {text: "haan?", expected: UNCLEAR, note: question}
+- {text: "ok what", expected: UNCLEAR, note: question}
+- {text: "haan maine lock laga diya hai", expected: AFFIRM}
+- {text: "yes I have locked it out", expected: AFFIRM}
+- {text: "हाँ मैंने ताला लगा दिया है", expected: AFFIRM}
+- {text: "haan sir reserve kar do", expected: AFFIRM}

@@ -1,0 +1,13 @@
+# Part code normalisation cases. kind NULL means normalize() returns None.
+- {raw: "6205-2RS", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "6205 2rs", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "62052RS", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "six two zero five dash two R S", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "छह दो शून्य पाँच टू आर एस", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "chhe do shunya paanch dash do R S", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "६२०५-2RS", kind: EXACT, canonical: "6205-2RS"}
+- {raw: "6205", kind: AMBIGUOUS, candidates: ["6205-2RS", "6205-ZZ"]}
+- {raw: "six two zero six two R S", kind: EXACT, canonical: "6206-2RS"}
+- {raw: "6299-2RS", kind: NONE}
+- {raw: "6205 to RS", kind: NEAR, candidates: ["6205-2RS", "6205-ZZ"]}
+- {raw: "6205-2RS; DROP", kind: "NULL"}

@@ -1,0 +1,9 @@
+# Test-only fixture rates (USD per 1M tokens) - NOT real prices; real rates are read in Phase 0.
+verified_on: null
+source_url: null
+currency: USD
+per_million_tokens:
+  audio_in: 3.0
+  audio_out: 12.0
+  text_in: 0.5
+  text_out: 2.0

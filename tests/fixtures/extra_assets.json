@@ -1,0 +1,7 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "assets": [
+    {"asset_id": "DRV-T1", "name": "Test drive", "line": "Test", "primary_bearing": "6305-2RS", "compatible_parts": ["6305-2RS"], "sop_applies": true},
+    {"asset_id": "DRV-T2", "name": "Test drive 2", "line": "Test", "primary_bearing": "6204-2RS", "compatible_parts": ["6204-2RS"], "sop_applies": true}
+  ]
+}
