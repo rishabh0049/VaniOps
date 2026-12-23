@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+env.json
+.venv/
+__pycache__/
+node_modules/
+*.log
+artifacts/*.json
+artifacts/.runtime/
+test-results/
+
+/dist/
+# Private notes
+/notes/
+
+# Terraform: state and local variable files stay out of the repository
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*
+infra/terraform/environments/*.tfvars
