@@ -1,0 +1,8 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "assets": [
+    {"asset_id": "DRV-07", "name": "Line 2 conveyor drive 07", "line": "Line 2", "primary_bearing": "6205-2RS", "compatible_parts": ["6205-2RS"], "sop_applies": true},
+    {"asset_id": "DRV-03", "name": "Line 1 conveyor drive 03", "line": "Line 1", "primary_bearing": "6205-2RS", "compatible_parts": ["6205-2RS"], "sop_applies": true},
+    {"asset_id": "DRV-09", "name": "Line 3 pump drive 09", "line": "Line 3", "primary_bearing": "6206-2RS", "compatible_parts": ["6206-2RS"], "sop_applies": false}
+  ]
+}

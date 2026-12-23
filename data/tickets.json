@@ -1,0 +1,22 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "tickets": [
+    {"ticket_id": "T-104", "asset_id": "DRV-07", "status": "CLOSED", "opened": "2025-03-11", "closed": "2025-03-12", "sentences": [
+      {"sentence_id": "T-104:S1", "text": "Grinding noise from the drive-end bearing housing on DRV-07."},
+      {"sentence_id": "T-104:S2", "text": "Bearing 6205-2RS replaced; housing cleaned and re-greased."},
+      {"sentence_id": "T-104:S3", "text": "Run test completed with no abnormal noise. Ticket closed."}
+    ]},
+    {"ticket_id": "T-087", "asset_id": "DRV-03", "status": "CLOSED", "opened": "2025-01-20", "closed": "2025-01-21", "sentences": [
+      {"sentence_id": "T-087:S1", "text": "Oil leak at the gearbox output shaft seal on DRV-03."},
+      {"sentence_id": "T-087:S2", "text": "Seal replaced and oil topped up."}
+    ]},
+    {"ticket_id": "T-112", "asset_id": "DRV-07", "status": "CLOSED", "opened": "2025-06-02", "closed": "2025-06-02", "sentences": [
+      {"sentence_id": "T-112:S1", "text": "Belt tension low on DRV-07 causing slip."},
+      {"sentence_id": "T-112:S2", "text": "Belt re-tensioned; ticket closed."}
+    ]},
+    {"ticket_id": "T-121", "asset_id": "DRV-09", "status": "CLOSED", "opened": "2025-08-14", "closed": "2025-08-15", "sentences": [
+      {"sentence_id": "T-121:S1", "text": "Overheating at the drive-end bearing of DRV-09."},
+      {"sentence_id": "T-121:S2", "text": "Bearing 6206-2RS replaced. Ticket closed."}
+    ]}
+  ]
+}

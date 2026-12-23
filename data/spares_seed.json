@@ -1,0 +1,10 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "spares": [
+    {"part_code": "6205-2RS", "description": "Deep-groove ball bearing 25x52x15 mm, rubber sealed", "dims_mm": "25x52x15", "bin": "B-14", "on_hand": 2, "reserved": 0},
+    {"part_code": "6205-ZZ", "description": "Deep-groove ball bearing 25x52x15 mm, metal shielded", "dims_mm": "25x52x15", "bin": "B-17", "on_hand": 3, "reserved": 0},
+    {"part_code": "6206-2RS", "description": "Deep-groove ball bearing 30x62x16 mm, rubber sealed", "dims_mm": "30x62x16", "bin": "B-15", "on_hand": 5, "reserved": 0},
+    {"part_code": "6305-2RS", "description": "Deep-groove ball bearing 25x62x17 mm, rubber sealed", "dims_mm": "25x62x17", "bin": "B-16", "on_hand": 1, "reserved": 0},
+    {"part_code": "6204-2RS", "description": "Deep-groove ball bearing 20x47x14 mm, rubber sealed", "dims_mm": "20x47x14", "bin": "B-13", "on_hand": 0, "reserved": 0}
+  ]
+}

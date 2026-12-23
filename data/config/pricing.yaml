@@ -1,0 +1,13 @@
+# Live API rates per 1M tokens (gemini-3.8-live, paid tier).
+# Source read 2026-11-26 from the AI Studio pricing page; the free tier is "Free of charge".
+# Agent Platform non-global rates were confirmed separately and match these audio and text rates.
+verified_on: "2026-11-27"
+agent_platform_source_url: "https://cloud.google.com/model-garden/pricing"
+source_url: "https://ai.google.dev/gemini-api/docs/pricing"
+model: gemini-3.8-live
+currency: USD
+per_million_tokens:
+  audio_in: 3.00
+  audio_out: 12.00
+  text_in: 0.75
+  text_out: 4.50

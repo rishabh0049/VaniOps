@@ -1,0 +1,7 @@
+- {id: s1_hi, label: "Housing se grinding aa rahi hai…", wav: s1_hi.wav, scenario: S1, turn: 1}
+- {id: s1_en, label: "The housing is making a grinding noise", wav: s1_en.wav, scenario: S17, turn: 1}
+- {id: haan, label: "Haan", wav: haan.wav, scenario: S1, turn: 2}
+- {id: nahi, label: "Nahi", wav: nahi.wav, scenario: S2, turn: 2}
+- {id: part_6205_2rs, label: "Reserve 6205-2RS", wav: part_6205_2rs.wav, scenario: S3, turn: 3}
+- {id: part_6206_2rs, label: "Reserve 6206-2RS", wav: part_6206_2rs.wav, scenario: S7, turn: 3}
+- {id: noise_only, label: "Background noise", wav: noise_only.wav, scenario: S18, turn: 1}

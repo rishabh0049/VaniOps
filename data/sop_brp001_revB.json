@@ -1,0 +1,25 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "doc_id": "BRP-001",
+  "rev": "B",
+  "title": "Bearing Replacement Procedure: Conveyor Drive (SAMPLE)",
+  "applies_to": ["DRV-03", "DRV-07"],
+  "sentences": [
+    {"sentence_id": "BRP-001:S1.1", "step_no": 1, "text": "Inform the shift supervisor and obtain the permit to work before starting.", "is_safety_critical": true, "requires": []},
+    {"sentence_id": "BRP-001:S2.1", "step_no": 2, "text": "Stop the drive from the local control station.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S2.2", "step_no": 2, "text": "Confirm in the control room that the line has stopped.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S3.1", "step_no": 3, "text": "Lock out and tag out the drive at the motor control centre using your personal lock, then verify zero energy by the plant method.", "is_safety_critical": true, "requires": []},
+    {"sentence_id": "BRP-001:S3.2", "step_no": 3, "text": "Remove the housing cover and inspect bearing 6205-2RS for grinding noise, play and discolouration from heat.", "is_safety_critical": false, "requires": ["BRP-001:S3.1"]},
+    {"sentence_id": "BRP-001:S4.1", "step_no": 4, "text": "Mark the position of the bearing housing and shaft before removal.", "is_safety_critical": false, "requires": ["BRP-001:S3.1"]},
+    {"sentence_id": "BRP-001:S4.2", "step_no": 4, "text": "Pull the bearing with a bearing puller and do not strike the outer race.", "is_safety_critical": false, "requires": ["BRP-001:S3.1"]},
+    {"sentence_id": "BRP-001:S5.1", "step_no": 5, "text": "Clean the housing and check the shaft for wear or scoring.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S5.2", "step_no": 5, "text": "Replace the shaft seal if it is damaged.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S6.1", "step_no": 6, "text": "Fit the new bearing 6205-2RS by pressing on the inner race only.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S6.2", "step_no": 6, "text": "Pack the housing with grease as shown in the lubrication chart.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S7.1", "step_no": 7, "text": "Refit the housing cover and tighten the bolts to 25 N·m.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S7.2", "step_no": 7, "text": "Turn the shaft by hand and check that it runs smoothly.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S8.1", "step_no": 8, "text": "Remove locks and tags only after all personnel are clear of the drive.", "is_safety_critical": true, "requires": []},
+    {"sentence_id": "BRP-001:S8.2", "step_no": 8, "text": "Restart the drive and monitor vibration and temperature for 15 minutes.", "is_safety_critical": false, "requires": []},
+    {"sentence_id": "BRP-001:S9.1", "step_no": 9, "text": "Close the work order and record the replaced part and the run test result.", "is_safety_critical": false, "requires": []}
+  ]
+}

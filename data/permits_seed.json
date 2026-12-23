@@ -1,0 +1,8 @@
+{
+  "watermark": "SAMPLE - fictional - not for real maintenance use",
+  "permits": [
+    {"asset_id": "DRV-07", "scope": "plant", "status": "NONE"},
+    {"asset_id": "DRV-03", "scope": "plant", "status": "NONE"},
+    {"asset_id": "DRV-09", "scope": "plant", "status": "NONE"}
+  ]
+}
