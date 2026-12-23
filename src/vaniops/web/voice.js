@@ -347,6 +347,8 @@ export class VoiceClient extends EventTarget {
   playPcm(buf) {
     if (!this.player || !this.sessionId) return;
     this.turnDone = false;
+    // A scripted model has no voice, only a placeholder tone: play silence and let the page speak the words.
+    if (this.silentReplies) new Uint8Array(buf).fill(0);
     this.player.port.postMessage({ pcm: buf }, [buf]);
   }
 

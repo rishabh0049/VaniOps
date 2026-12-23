@@ -106,9 +106,38 @@ pollSupervisor(supervisor, async () => {
 loadButtons();
 client.prepare();
 
+// The scripted model sends a placeholder tone instead of speech, so the browser reads its lines aloud.
+const speech = window.speechSynthesis;
+let spokenInParts = false;
+function speak(text) {
+  const line = new SpeechSynthesisUtterance(text);
+  line.lang = "en-IN"; // the script is Hinglish in Latin letters
+  speech.speak(line);
+}
+function speakReplies({ detail: m }) {
+  if (m.type === "transcript" && m.role !== "user") {
+    if (!m.final) { spokenInParts = true; speak(m.text); return; }
+    if (!spokenInParts) speak(m.text);
+    spokenInParts = false;
+  } else if (m.type === "agent.interrupted" || m.type === "session.closing") {
+    speech.cancel();
+    spokenInParts = false;
+  } else if (m.type === "turn.complete") {
+    spokenInParts = false;
+  }
+}
+
 // The public sandbox has no administrator, so offer no reset, and say what visitors are looking at.
-api("/api/demo/config").then(({ sandbox }) => {
+api("/api/demo/config").then(({ sandbox, live_backend }) => {
+  // It cannot understand speech either: an open mic would only leave the page waiting for a reply.
+  if (live_backend === "fake") $("mute").hidden = true;
+  if (live_backend === "fake" && speech) {
+    client.silentReplies = true;
+    client.addEventListener("message", speakReplies);
+    buttons.addEventListener("click", () => speech.cancel());
+    $("stop")?.addEventListener("click", () => speech.cancel());
+  }
   if (!sandbox) return;
   $("reset-demo").hidden = true;
-  status("Public demo, not AI: the assistant follows a fixed script, because this server holds no API key. Press Start, then play the clips in order. Clone the project to use your own key.");
+  status("Public demo, not AI: the assistant follows a fixed script, because this server holds no API key. Press Start, then play the clips in order. Its replies are read by your browser's voice. Clone the project to use your own key.");
 }).catch(() => {});

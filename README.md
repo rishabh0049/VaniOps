@@ -36,6 +36,8 @@ Speech recognition and language models make mistakes, so the model never writes 
 3. Press **Issue mock permit**.
 4. Play **Permit issued**, then **Haan**. A work order appears.
 
+The script has no voice of its own, so your browser reads the assistant's lines aloud; how it sounds depends on your device.
+
 The free server sleeps when idle, so the first visit can take about a minute.
 
 ## Quick start
