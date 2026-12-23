@@ -48,3 +48,15 @@ test("the edge's client address header is used only when configured and only whe
   assert.equal(requestIp(req, {client_ip_header: null, trusted_proxy_hops: 1}), "198.51.100.4");
   assert.equal(requestIp({...req, headers: {"cf-connecting-ip": "nonsense"}}, {client_ip_header: "cf-connecting-ip", trusted_proxy_hops: 0}), "10.0.0.1");
 });
+
+test("one address cannot flood the API, and reads and writes are counted apart", async (t) => {
+  const app = await createGateway(make({MAX_API_READS_PER_MINUTE: "3", MAX_API_WRITES_PER_MINUTE: "2"}));
+  t.after(() => app.close());
+  const base = `http://127.0.0.1:${await app.listen(0, "127.0.0.1")}`;
+  const write = () => fetch(base + "/api/permits", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+  const read = () => fetch(base + "/api/whoami");
+
+  assert.deepEqual([(await write()).status, (await write()).status, (await write()).status], [422, 422, 429]);
+  assert.deepEqual([(await read()).status, (await read()).status, (await read()).status, (await read()).status], [200, 200, 200, 429]);
+  assert.equal((await fetch(base + "/healthz")).status, 200); // the platform's health check is never limited
+});

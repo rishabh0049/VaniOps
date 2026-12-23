@@ -145,6 +145,11 @@ function api(service: Service, headers: Headers) {
     if (section !== "api" && section !== "metrics") throw missing();
 
     const ip = rateKey(requestIp(req, cfg));
+    if (section === "api") {
+      const limiter = read ? service.apiReads : service.apiWrites;
+      if (limiter.blocked(ip)) throw new ApiError(429, "RATE_LIMITED", "Too many requests. Wait a minute.");
+      limiter.hit(ip);
+    }
     const blocked = service.authFailures.blocked(ip);
     // Tokens are read from the Authorization header only: a URL ends up in history and proxy logs.
     const auth = await service.auth.authenticate(bearer(req.headers.authorization));

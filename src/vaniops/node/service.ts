@@ -43,6 +43,8 @@ export class Service {
   readonly metrics = new Metrics();
   readonly breaker: CircuitBreaker;
   readonly authFailures: WindowLimiter;
+  readonly apiReads: WindowLimiter;
+  readonly apiWrites: WindowLimiter;
   /** Warming opens a billable model connection without counting a session, so it is rate limited on its own. */
   readonly warmups = new WindowLimiter(6);
   private readonly db?: Firestore;
@@ -70,6 +72,8 @@ export class Service {
     this.auth = options.auth ?? new Authenticator(cfg);
     this.breaker = new CircuitBreaker(cfg.live_breaker_threshold, cfg.live_breaker_cooldown_ms);
     this.authFailures = new WindowLimiter(cfg.max_auth_failures_per_minute);
+    this.apiReads = new WindowLimiter(cfg.max_api_reads_per_minute);
+    this.apiWrites = new WindowLimiter(cfg.max_api_writes_per_minute);
     this.prices = pricingRates(cfg);
     this.registerGauges();
     if (options.liveFactory) this.liveFactory = options.liveFactory;

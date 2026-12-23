@@ -87,6 +87,9 @@ const settingsSchema = z.object({
   client_ip_header: z.string().nullable().default(null),
   allowed_origins: z.string().default("http://localhost:8080,http://127.0.0.1:8080"),
   max_session_seconds: z.coerce.number().int().default(600),
+  // API requests from one client address, per instance. The read limit leaves room for two polling dashboards.
+  max_api_reads_per_minute: z.coerce.number().int().positive().default(1200),
+  max_api_writes_per_minute: z.coerce.number().int().positive().default(30),
   max_concurrent_sessions: z.coerce.number().int().default(5),
   max_sessions_per_hour: z.coerce.number().int().default(30),
   max_sessions_per_ip_per_hour: z.coerce.number().int().default(10),
