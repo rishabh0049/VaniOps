@@ -11,6 +11,9 @@ updates:
       # Major upgrades are planned by hand: they need the live-model smoke test or follow the Node release.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Pinned exactly: the adapter relies on their internals, so they are upgraded with a live-model smoke test.
+      - dependency-name: "@google/adk"
+      - dependency-name: "@google/genai"
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -30,5 +33,5 @@ updates:
     schedule:
       interval: monthly
     ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: hashicorp/google
+        versions: [">= 7"]
