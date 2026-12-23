@@ -70,6 +70,11 @@ const settingsSchema = z.object({
   shared_token: z.string().nullable().default(null),
   // Address to listen on. Empty means every interface when a sign-in method is set up, otherwise this machine only.
   host: z.string().nullable().default(null),
+  // A public try-it-out deployment with no sign-in: every visitor may run the flow and play supervisor for their own
+  // session. Only allowed with the scripted model and the in-memory store, so there is nothing to spend or to keep.
+  open_sandbox: environmentBoolean.default(false),
+  // Set by Render to the service's public address; used as the allowed origin when none is configured.
+  render_external_url: z.string().nullable().default(null),
   // Firebase Authentication (Identity Platform). When the project id is set, Firebase ID tokens are accepted and
   // roles come from the "role" custom claim. The web API key is public by design; it only lets the login page sign in.
   firebase_project_id: z.string().nullable().default(null),
@@ -130,6 +135,10 @@ export function settings(env: NodeJS.ProcessEnv = process.env, file = ".env"): S
   const cfg = settingsSchema.parse(parsed);
   // Tests stay quiet unless a level is asked for; everything else defaults to INFO.
   if (cfg.env === "test" && parsed.log_level === undefined) cfg.log_level = "WARNING";
+  if (parsed.allowed_origins === undefined && cfg.render_external_url) cfg.allowed_origins = cfg.render_external_url;
+  if (cfg.open_sandbox && (cfg.live_backend !== "fake" || cfg.repo_backend !== "memory" || cfg.shared_token || cfg.firebase_project_id)) {
+    throw new Error("OPEN_SANDBOX needs LIVE_BACKEND=fake, REPO_BACKEND=memory and no sign-in settings");
+  }
   if (cfg.env === "prod") {
     if (!cfg.shared_token && !cfg.firebase_project_id) {
       throw new Error("SHARED_TOKEN or FIREBASE_PROJECT_ID is required in production");
@@ -154,7 +163,7 @@ export function settings(env: NodeJS.ProcessEnv = process.env, file = ".env"): S
 
 /** With no sign-in configured anyone who can connect is an administrator, so listen on this machine only. */
 export const listenHost = (cfg: Settings) =>
-  cfg.host ?? (cfg.env === "prod" || cfg.shared_token || cfg.firebase_project_id ? "0.0.0.0" : "127.0.0.1");
+  cfg.host ?? (cfg.env === "prod" || cfg.open_sandbox || cfg.shared_token || cfg.firebase_project_id ? "0.0.0.0" : "127.0.0.1");
 
 /** True for a production deployment that is a public sandbox, the default. */
 export const isPublicBuild = (cfg: Settings) => cfg.env === "prod" && cfg.public_demo;
@@ -163,7 +172,7 @@ export const isPublicBuild = (cfg: Settings) => cfg.env === "prod" && cfg.public
  * Whether a new session is a demo session, whose orders are voided when it ends. A client must not be able to have
  * kept work orders thrown away: with PUBLIC_DEMO=false nothing is a demo, and the public sandbox is always one.
  */
-export const demoSession = (cfg: Settings, asked: boolean) => cfg.public_demo && (cfg.env === "prod" || asked);
+export const demoSession = (cfg: Settings, asked: boolean) => cfg.public_demo && (cfg.env === "prod" || cfg.open_sandbox || asked);
 
 export const splitCsv = (value: string | null) => (value ?? "").split(",").map((item) => item.trim()).filter(Boolean);
 

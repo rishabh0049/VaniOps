@@ -16,6 +16,8 @@ COPY --from=build /app/dist ./dist
 COPY package.json ./
 COPY src/vaniops/web/ ./src/vaniops/web/
 COPY data/ ./data/
+# The script the public sandbox plays (LIVE_BACKEND=fake).
+COPY tests/fixtures/scenarios/guarded_flow.json ./tests/fixtures/scenarios/
 
 USER node
 EXPOSE 8080

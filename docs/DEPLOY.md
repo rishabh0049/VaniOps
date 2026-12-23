@@ -16,7 +16,13 @@ Not free enough: Fly.io (bills your card once the monthly $5 is used), Hugging F
 
 Why Render: it needs no card, its free instance does not run out of credit, and it builds the `Dockerfile` as it is. The price is a cold start, so open the page a minute before you demo it.
 
-## Render, Firebase and Gemini
+## Public demo (one click)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rishabh0049/VaniOps)
+
+Sign in to Render with GitHub and approve the Blueprint. `render.yaml` needs no values: it runs the scripted assistant with in-memory data, with no sign-in, so there are no keys to leak and nothing to bill. Visitors can run the whole flow and issue the mock permit for their own session. They cannot use admin controls or list other people's sessions.
+
+## Private deployment with real voice (Render, Firebase and Gemini)
 
 Do not attach a billing account to the Google project and do not add a card to Render. That is what keeps the total at zero.
 
@@ -38,7 +44,7 @@ Do not attach a billing account to the Google project and do not add a card to R
    GOOGLE_APPLICATION_CREDENTIALS=<path-to-key.json> GOOGLE_CLOUD_PROJECT=<project-id> \
      SEED_ALLOWED_PROJECTS=<project-id> REPO_BACKEND=firestore npm run seed
    ```
-6. **Render** (dashboard.render.com): New → Blueprint → pick this repository. `render.yaml` sets everything; type the values it asks for. `ALLOWED_ORIGINS` is the service URL, for example `https://vaniops.onrender.com`, with no trailing slash.
+6. **Render** (dashboard.render.com): New → Blueprint → pick this repository and set the Blueprint path to `deploy/render-live.yaml`. It sets everything; type the values it asks for. `ALLOWED_ORIGINS` is the service URL, for example `https://vaniops.onrender.com`, with no trailing slash.
 7. **Secret file:** the service → Environment → Secret Files → add `gcp-key.json` with the key's contents, then redeploy.
 8. **Check it:**
    ```bash
@@ -64,7 +70,7 @@ npm run set-role -- --project <project-id> --email <email> --role supervisor --c
 | Firestore: 50,000 reads, 20,000 writes, 20,000 deletes a day; 1 GiB | Requests fail until the daily reset; the gate fails closed |
 | Gemini free tier: per-minute and per-day request limits | Sessions are refused; the circuit breaker opens |
 
-An open, visible supervisor screen is the largest reader: at the 5-second poll in `render.yaml` it can use a day's reads in a few hours. It stops polling when the tab is hidden.
+An open, visible supervisor screen is the largest reader: at the 5-second poll in `deploy/render-live.yaml` it can use a day's reads in a few hours. It stops polling when the tab is hidden.
 
 Not available without billing: Firestore TTL deletion (old sessions and events stay until you delete them), point-in-time recovery and backups.
 

@@ -25,6 +25,10 @@ Speech recognition and language models make mistakes, so the model never writes 
 
 ## Quick start
 
+Run your own public demo on Render's free plan: [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rishabh0049/VaniOps)
+
+Or run it locally:
+
 Needs [Node 24](https://nodejs.org) or newer on Linux, macOS or WSL. **No API key or cloud account.**
 
 ```bash

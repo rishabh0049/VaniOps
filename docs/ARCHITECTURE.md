@@ -129,10 +129,12 @@ Untrusted: the browser and everything it sends, the model and everything it says
 
 ## Deployments
 
+The public demo ([`render.yaml`](../render.yaml)) is a third, smaller shape: scripted model, in-memory data and no sign-in, so it holds nothing to steal and nothing that can be billed. Visitors get supervisor rights over their own session only.
+
 | | Free demo | Reference production |
 |---|---|---|
 | Compute | Render free web service, one instance | Cloud Run, 0 to N instances |
 | Data and sign-in | Firebase Spark | Firestore with PITR and backups, Identity Platform |
 | Secrets | Render environment and secret file | Secret Manager |
 | Release | Render deploys after CI passes | Canary with automatic rollback |
-| Defined in | [`render.yaml`](../render.yaml), [DEPLOY.md](DEPLOY.md) | [`infra/terraform`](../infra/terraform/README.md), [PRODUCTION.md](PRODUCTION.md) |
+| Defined in | [`deploy/render-live.yaml`](../deploy/render-live.yaml), [DEPLOY.md](DEPLOY.md) | [`infra/terraform`](../infra/terraform/README.md), [PRODUCTION.md](PRODUCTION.md) |

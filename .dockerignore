@@ -12,4 +12,8 @@
 !src/vaniops/web/**
 !data/
 !data/**
+!tests/
+!tests/fixtures/
+!tests/fixtures/scenarios/
+!tests/fixtures/scenarios/guarded_flow.json
 **/.env*

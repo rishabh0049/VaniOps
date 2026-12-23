@@ -44,7 +44,7 @@ export function securityHeaders(cfg: Settings): Record<string, string> {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; " +
       `img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'${identity}; ` +
       "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-    ...(cfg.env === "prod" ? {"Strict-Transport-Security": "max-age=63072000; includeSubDomains"} : {}),
+    ...(cfg.env === "prod" || cfg.open_sandbox ? {"Strict-Transport-Security": "max-age=63072000; includeSubDomains"} : {}),
   };
 }
 
@@ -134,6 +134,11 @@ function api(service: Service, headers: Headers) {
     }
     if (read && parts.length === 1 && section === "config.json") return json(headers, res, publicConfig);
     if (read && section === "static" && group) return staticFile(headers, res, parts.slice(1).join("/"), method === "HEAD", false);
+    if (read && req.url === "/") {
+      res.writeHead(302, {...headers, Location: "/demo"});
+      res.end();
+      return;
+    }
     if (read && parts.length === 1 && pages.has(section)) {
       return staticFile(headers, res, `${section}.html`, method === "HEAD", true);
     }
@@ -185,7 +190,7 @@ function api(service: Service, headers: Headers) {
     if (read) {
       need("supervisor");
       if (group === "sessions" && !id) {
-        const records = await repo.listSessions(50);
+        const records = cfg.open_sandbox ? [] : await repo.listSessions(50);
         return json(headers, res, {sessions: records.map(({session_id, asset_id, started_at, ended_at, status, stage, demo}) =>
           ({session_id, asset_id, started_at, ended_at, status, stage, demo}))});
       }
@@ -210,7 +215,9 @@ function api(service: Service, headers: Headers) {
       if (group === "work-orders" && id && !action) {
         const order = await repo.getWorkOrder(id);
         if (!order) throw missing("no such work order");
-        return json(headers, res, order);
+        // Order numbers are sequential, so in the sandbox they must not lead to the session that made them.
+        const {session_id: _session, idempotency_key: _key, ...anonymous} = order;
+        return json(headers, res, cfg.open_sandbox ? anonymous : order);
       }
       if (group === "knowledge" && id === "sentences" && !action) {
         let wanted = splitCsv(url.searchParams.get("ids")).slice(0, 50);
@@ -226,14 +233,14 @@ function api(service: Service, headers: Headers) {
       if (group === "demo" && id === "clips" && !action) return json(headers, res, {clips});
       if (group === "demo" && id === "config" && !action) {
         const {poll_interval_ms, reset_min_interval_s, live_backend} = cfg;
-        return json(headers, res, {poll_interval_ms, reset_min_interval_s, live_backend});
+        return json(headers, res, {poll_interval_ms, reset_min_interval_s, live_backend, sandbox: cfg.open_sandbox});
       }
-      if (group === "flags" && !id) return json(headers, res, {flags: await repo.listFlags()});
+      if (group === "flags" && !id) return json(headers, res, {flags: cfg.open_sandbox ? [] : await repo.listFlags()});
       if (group === "usage" && id === "today" && !action) return json(headers, res, await service.caps.today());
       if (group === "latency" && !id) {
         const sid = url.searchParams.get("session");
         if (sid !== null && sid !== "" && !ID_PATTERN.test(sid)) throw invalid("invalid session");
-        return json(headers, res, service.latency.summary(sid));
+        return json(headers, res, service.latency.summary(cfg.open_sandbox ? sid || "none" : sid));
       }
     }
     if (method === "POST") {
@@ -246,7 +253,7 @@ function api(service: Service, headers: Headers) {
         const loto_key_no = data.loto_key_no.trim();
         if (!issued_by || !loto_key_no) throw invalid("issued_by and loto_key_no are required");
         if (!kb.asset(asset_id)) throw missing("unknown asset");
-        if (plant && isPublicBuild(cfg)) throw new ApiError(403, "FORBIDDEN", "plant-scope permits are disabled on the public build");
+        if (plant && (isPublicBuild(cfg) || cfg.open_sandbox)) throw new ApiError(403, "FORBIDDEN", "plant-scope permits are disabled on the public build");
         if (!plant && !session_id) throw invalid("session_id is required (per-session permit)");
         const selfApproval = () => {
           metrics.inc("vaniops_auth_failures_total", "Rejected sign-ins and tokens.", {reason: "self_approval", channel: "http"});
@@ -283,7 +290,7 @@ function api(service: Service, headers: Headers) {
         const data = await body(req, PermitRevokeBody);
         const {session_id} = data;
         const by = principal.via === "firebase" ? principal.name : data.by.trim();
-        if (!session_id && isPublicBuild(cfg)) throw new ApiError(403, "FORBIDDEN", "plant-scope permits are disabled on the public build");
+        if (!session_id && (isPublicBuild(cfg) || cfg.open_sandbox)) throw new ApiError(403, "FORBIDDEN", "plant-scope permits are disabled on the public build");
         if (session_id && !await repo.getSession(session_id)) throw sessionMissing();
         const scope = session_id ?? "plant";
         const permit = await permits.revoke(id, by, scope);

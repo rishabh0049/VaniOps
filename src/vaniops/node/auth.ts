@@ -41,6 +41,8 @@ export class Authenticator {
 
   async authenticate(token: string | null | undefined): Promise<AuthResult> {
     const {cfg} = this;
+    // Anonymous visitors of the public sandbox: enough to issue the mock permit, never the admin controls.
+    if (cfg.open_sandbox) return {ok: true, principal: {uid: "visitor", role: "supervisor", name: "visitor", via: "dev"}};
     if (!cfg.shared_token && !this.keys) {
       return cfg.env === "prod" ? {ok: false, reason: "missing"}
         : {ok: true, principal: {uid: "dev", role: "admin", name: "dev", via: "dev"}};

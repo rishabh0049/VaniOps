@@ -1,38 +1,21 @@
-# Free deployment: Render (web service), Firebase Spark (Firestore and sign-in) and the Gemini API free tier.
-# Steps are in docs/DEPLOY.md. Values marked sync: false are typed into the Render dashboard, never committed.
+# The public demo: no sign-in, scripted assistant, in-memory data. No keys or database, so nothing can be billed.
+# For real voice with Gemini and Firestore, use deploy/render-live.yaml. See docs/DEPLOY.md.
 services:
   - type: web
-    name: vaniops
+    name: vaniops-demo
     runtime: docker
     plan: free
-    region: singapore # keep the Firestore database in the same region
-    healthCheckPath: /healthz # reads no database, so health checks cost no quota
-    autoDeployTrigger: checksPass # deploy only after CI is green
+    region: singapore
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
     envVars:
-      - { key: ENV, value: prod }
-      - { key: LIVE_BACKEND, value: adk }
-      - { key: REPO_BACKEND, value: firestore }
-      - { key: RETRIEVER, value: bm25 } # no vector index or embedding calls
-      - { key: GOOGLE_GENAI_USE_ENTERPRISE, value: "false" }
-      - { key: GOOGLE_API_KEY, sync: false } # an AI Studio key on a project without billing
-      - { key: GOOGLE_CLOUD_PROJECT, sync: false } # the Firebase project id
-      - { key: GOOGLE_APPLICATION_CREDENTIALS, value: /etc/secrets/gcp-key.json } # add as a secret file
-      - { key: FIREBASE_PROJECT_ID, sync: false }
-      - { key: FIREBASE_WEB_API_KEY, sync: false }
-      - { key: ALLOWED_ORIGINS, sync: false } # https://<your-service>.onrender.com
-      - { key: SHARED_TOKEN, generateValue: true } # administrator access: treat it like a password
-      - { key: TRUSTED_PROXY_HOPS, value: "1" } # verify after the first deploy, see docs/DEPLOY.md
-      - { key: PUBLIC_DEMO, value: "true" }
-      # Small limits that keep one demo inside the free quotas.
-      - { key: DAILY_MAX_SPEND_USD, value: "1" }
-      - { key: DAILY_MAX_AUDIO_MINUTES, value: "30" }
-      - { key: MAX_CONCURRENT_SESSIONS, value: "2" }
-      - { key: MAX_SESSIONS_PER_HOUR, value: "20" }
-      - { key: MAX_SESSIONS_PER_IP_PER_HOUR, value: "10" }
-      - { key: PREPARE_SESSION, value: "false" } # warming a connection spends model quota
-      - { key: POLL_INTERVAL_MS, value: "5000" } # supervisor screens read the database on every poll
-      # The free instance has a tenth of a CPU, so first calls are slow.
-      - { key: FIRESTORE_READ_TIMEOUT_MS, value: "3000" }
-      - { key: FIRESTORE_TXN_TIMEOUT_MS, value: "5000" }
-      - { key: LIVE_CONNECT_TIMEOUT_MS, value: "10000" }
+      - { key: ENV, value: dev }
+      - { key: OPEN_SANDBOX, value: "true" }
+      - { key: LIVE_BACKEND, value: fake }
+      - { key: REPO_BACKEND, value: memory }
+      - { key: TRUSTED_PROXY_HOPS, value: "1" }
+      - { key: MAX_CONCURRENT_SESSIONS, value: "10" }
+      - { key: MAX_SESSIONS_PER_HOUR, value: "200" }
+      - { key: MAX_SESSIONS_PER_IP_PER_HOUR, value: "30" }
+      - { key: MAX_SESSION_SECONDS, value: "300" }
       - { key: NODE_OPTIONS, value: --max-old-space-size=384 }

@@ -105,3 +105,10 @@ pollSupervisor(supervisor, async () => {
 });
 loadButtons();
 client.prepare();
+
+// The public sandbox has no administrator, so offer no reset, and say what visitors are looking at.
+api("/api/demo/config").then(({ sandbox }) => {
+  if (!sandbox) return;
+  $("reset-demo").hidden = true;
+  status("Public demo: the assistant follows a script. Press Start, then play the clips in order. Data is fictional.");
+}).catch(() => {});
