@@ -18,6 +18,8 @@ Why Render: it needs no card, its free instance does not run out of credit, and 
 
 ## Public demo (one click)
 
+Running at <https://vaniops-demo.onrender.com/demo>. **It is scripted, not AI**: no API key is configured, on purpose, so the public server has no secret to leak and no quota or bill to abuse. To use real Gemini, clone the repository and follow [use your own key](../README.md#use-real-ai-with-your-own-key).
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/rishabh0049/VaniOps)
 
 Sign in to Render with GitHub and approve the Blueprint. `render.yaml` needs no values: it runs the scripted assistant with in-memory data, with no sign-in, so there are no keys to leak and nothing to bill. Visitors can run the whole flow and issue the mock permit for their own session. They cannot use admin controls or list other people's sessions.
@@ -52,7 +54,7 @@ Do not attach a billing account to the Google project and do not add a card to R
    curl -H "Authorization: Bearer <SHARED_TOKEN>" https://<service>.onrender.com/api/whoami
    curl -H "Authorization: Bearer <SHARED_TOKEN>" -H "X-Forwarded-For: 192.0.2.1" https://<service>.onrender.com/api/whoami
    ```
-   `client_ip` must be your own public address in both answers, never `192.0.2.1`. If it is not, change `TRUSTED_PROXY_HOPS` (try 2, then 3) and check again. Render does not document its proxy chain, and the rate limits depend on this value.
+   `client_ip` must be your own public address in both answers, never `192.0.2.1`. If it is not, change `TRUSTED_PROXY_HOPS` and check again. Render needed 3, not 1. Render does not document its proxy chain, and the rate limits depend on this value.
 9. **Open** `https://<service>.onrender.com/demo#token=<SHARED_TOKEN>`.
 
 **Treat that link as a password.** The shared token is an administrator. Do not print it on a resume or commit it. To let others in, create accounts with limited roles instead (needs the free Google Cloud CLI):

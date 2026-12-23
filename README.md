@@ -9,7 +9,9 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-24-339933.svg)](.nvmrc)
 
-[Quick start](#quick-start) · [How it stays safe](#how-it-stays-safe) · [Architecture](docs/ARCHITECTURE.md) · [Deploy for free](docs/DEPLOY.md)
+**[Try the live demo](https://vaniops-demo.onrender.com/demo)** (scripted, not AI)
+
+[Quick start](#quick-start) · [Use your own key](#use-real-ai-with-your-own-key) · [How it stays safe](#how-it-stays-safe) · [Architecture](docs/ARCHITECTURE.md) · [Deploy for free](docs/DEPLOY.md)
 
 ![VaniOps demo console](docs/assets/demo.png)
 
@@ -22,6 +24,19 @@ Speech recognition and language models make mistakes, so the model never writes 
 1. the worker confirming the lockout,
 2. a permit issued by a supervisor,
 3. the worker approving the exact part after hearing it read back.
+
+## Live demo
+
+<https://vaniops-demo.onrender.com/demo>
+
+> **The public demo is not AI.** The assistant follows a fixed script and plays along only with the provided audio clips; it does not understand what you say or type. This is deliberate: the public server holds no API key, so there is nothing to leak and nothing anyone can run up a bill on. The gate, permits, stock and work orders around the script are the real server code. For real AI, [use your own key](#use-real-ai-with-your-own-key).
+
+1. Press **Start**.
+2. Play **Housing se grinding**, then **Haan**, then **Reserve 6205-2RS**.
+3. Press **Issue mock permit**.
+4. Play **Permit issued**, then **Haan**. A work order appears.
+
+The free server sleeps when idle, so the first visit can take about a minute.
 
 ## Quick start
 
@@ -46,7 +61,24 @@ Open <http://localhost:8080/demo>, press **Start** and play the scripted clips. 
 | `/voice` | The worker's microphone view |
 | `/supervisor` | Sessions, audit trail, permits, flags and usage |
 
-To talk to real Gemini Live, copy `.env.example` to `.env`, set `GOOGLE_API_KEY` ([free key](https://aistudio.google.com)) and run `make run-live`.
+## Use real AI with your own key
+
+Run it on your own machine, where the key stays yours.
+
+1. Create a free key at [Google AI Studio](https://aistudio.google.com).
+2. In your clone:
+   ```bash
+   npm ci
+   cp .env.example .env
+   ```
+3. Set `GOOGLE_API_KEY=<your key>` in `.env`. The file is git-ignored: never commit it.
+4. Start it:
+   ```bash
+   make run-live
+   ```
+5. Open <http://localhost:18800/voice> and allow the microphone. Say the fault in Hindi, Hinglish or English.
+
+Data stays in memory. On the free tier Google may use what you send to improve its products, so stick to the sample data. The confirmation rules are tested with the scripted model and not yet against live Gemini; `make smoke SMOKE_MODE=live URL=http://localhost:18800` checks the guarded flow. To host it with your key, keep it behind sign-in: see [deploying](docs/DEPLOY.md). Do not add a key to the public demo.
 
 ## How it stays safe
 

@@ -110,5 +110,5 @@ client.prepare();
 api("/api/demo/config").then(({ sandbox }) => {
   if (!sandbox) return;
   $("reset-demo").hidden = true;
-  status("Public demo: the assistant follows a script. Press Start, then play the clips in order. Data is fictional.");
+  status("Public demo, not AI: the assistant follows a fixed script, because this server holds no API key. Press Start, then play the clips in order. Clone the project to use your own key.");
 }).catch(() => {});

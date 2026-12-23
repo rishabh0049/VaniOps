@@ -5,6 +5,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 ## Unreleased
 
 - Public demo mode (`OPEN_SANDBOX`) and a one-click Render deployment.
+- Live scripted demo published; proxy hop count corrected for Render.
 
 ## 1.0.0 - 2026-12-23
 

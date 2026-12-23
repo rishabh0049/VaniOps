@@ -13,7 +13,7 @@ services:
       - { key: OPEN_SANDBOX, value: "true" }
       - { key: LIVE_BACKEND, value: fake }
       - { key: REPO_BACKEND, value: memory }
-      - { key: TRUSTED_PROXY_HOPS, value: "1" }
+      - { key: TRUSTED_PROXY_HOPS, value: "3" } # Render puts more than one proxy in front
       - { key: MAX_CONCURRENT_SESSIONS, value: "10" }
       - { key: MAX_SESSIONS_PER_HOUR, value: "200" }
       - { key: MAX_SESSIONS_PER_IP_PER_HOUR, value: "30" }
